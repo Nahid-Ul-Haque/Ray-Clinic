@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { AppointmentStatus, PrismaClient } from "@prisma/client";
+import { AppointmentStatus } from "@prisma/client";
+import { prisma } from "@/lib/db";
+import { AuthError, authErrorResponse, requireSession } from "@/lib/auth/rbac";
 import {
   BookingError,
   createAppointment,
@@ -10,30 +11,6 @@ import {
   availabilityQuerySchema,
   createAppointmentSchema,
 } from "@/lib/validation/appointment";
-
-const globalForRoutePrisma = globalThis as unknown as {
-  routePrisma?: PrismaClient;
-};
-
-function getRoutePrisma(): PrismaClient {
-  if (globalForRoutePrisma.routePrisma) {
-    return globalForRoutePrisma.routePrisma;
-  }
-
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) {
-    throw new Error("DATABASE_URL is missing in environment");
-  }
-
-  const adapter = new PrismaPg({ connectionString });
-  const client = new PrismaClient({ adapter });
-
-  if (process.env.NODE_ENV !== "production") {
-    globalForRoutePrisma.routePrisma = client;
-  }
-
-  return client;
-}
 
 export async function GET(req: NextRequest) {
   try {
@@ -54,7 +31,6 @@ export async function GET(req: NextRequest) {
     }
 
     const { doctorId, date } = parsed.data;
-    const prisma = getRoutePrisma();
 
     const doctor = await prisma.doctorProfile.findUnique({
       where: { id: doctorId },
@@ -135,7 +111,19 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json().catch(() => null);
+    const session = await requireSession();
+
+    if (session.role === "DOCTOR") {
+      return NextResponse.json(
+        {
+          error: "Doctors cannot book patient appointments",
+          code: "FORBIDDEN",
+        },
+        { status: 403 }
+      );
+    }
+
+    const body: unknown = await req.json().catch(() => null);
     const parsed = createAppointmentSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -148,29 +136,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const prisma = getRoutePrisma();
-    const patientEmail =
-      req.headers.get("x-patient-email") ?? "patient@rayclinic.sa";
-
-    const patient = await prisma.user.findUnique({
-      where: { email: patientEmail },
-      select: { id: true },
-    });
-
-    if (!patient) {
-      return NextResponse.json(
-        { error: "Demo patient account not found; run seed first" },
-        { status: 404 }
-      );
-    }
-
     const appointment = await createAppointment({
-      patientId: patient.id,
+      patientId: session.userId,
       ...parsed.data,
     });
 
     return NextResponse.json({ appointment }, { status: 201 });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return authErrorResponse(error);
+    }
+
     if (error instanceof BookingError) {
       return NextResponse.json(
         { error: error.message, code: error.code },
