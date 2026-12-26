@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 type Locale = "en" | "ar";
@@ -45,6 +46,7 @@ const COPY = {
   en: {
     title: "Doctor Portal",
     subtitle: "Review daily appointments and update visit status (Asia/Riyadh)",
+    home: "Home",
     date: "Date",
     patient: "Patient",
     time: "Time",
@@ -64,6 +66,7 @@ const COPY = {
   ar: {
     title: "بوابة الطبيب",
     subtitle: "مراجعة مواعيد اليوم وتحديث حالة الزيارة (توقيت الرياض)",
+    home: "الرئيسية",
     date: "التاريخ",
     patient: "المريض",
     time: "الوقت",
@@ -298,6 +301,12 @@ export default function DoctorDashboardPage() {
             )}
           </div>
           <div className="flex items-center gap-2">
+            <Link
+              href="/"
+              className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+            >
+              {t.home}
+            </Link>
             <button
               type="button"
               onClick={() => setLocale(isRtl ? "en" : "ar")}

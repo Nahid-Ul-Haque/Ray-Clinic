@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
@@ -54,6 +55,21 @@ export default function LoginPage() {
   return (
     <main className="min-h-screen flex items-center justify-center bg-zinc-50 px-4">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-sm border border-zinc-200">
+        <div className="mb-4 flex items-center justify-between">
+          <Link
+            href="/"
+            className="text-xs font-medium text-zinc-600 hover:text-zinc-950"
+          >
+            ← Landing Page
+          </Link>
+          <Link
+            href="/"
+            className="text-xs font-semibold text-zinc-900 hover:underline"
+          >
+            RAY Clinic
+          </Link>
+        </div>
+
         <div className="mb-6 text-center">
           <h1 className="text-2xl font-bold text-zinc-900">RAY Clinic</h1>
           <p className="mt-1 text-sm text-zinc-500">

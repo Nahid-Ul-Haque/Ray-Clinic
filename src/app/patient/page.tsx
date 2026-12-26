@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 type Locale = "en" | "ar";
@@ -89,6 +90,7 @@ const COPY = {
     title: "Patient Portal",
     subtitle:
       "Search slots across any upcoming date (2026, 2027, 2028+) in Asia/Riyadh",
+    home: "Home",
     doctor: "Doctor",
     date: "Date (YYYY-MM-DD)",
     jumpMonth: "+1 Month",
@@ -116,6 +118,7 @@ const COPY = {
     title: "بوابة المريض",
     subtitle:
       "ابحث عن المواعيد في أي تاريخ قادم (2026، 2027، 2028+) بتوقيت الرياض",
+    home: "الرئيسية",
     doctor: "الطبيب",
     date: "التاريخ",
     jumpMonth: "+1 شهر",
@@ -423,6 +426,12 @@ export default function PatientDashboardPage() {
             )}
           </div>
           <div className="flex items-center gap-2">
+            <Link
+              href="/"
+              className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+            >
+              {t.home}
+            </Link>
             <button
               type="button"
               onClick={() => setLocale(isRtl ? "en" : "ar")}
