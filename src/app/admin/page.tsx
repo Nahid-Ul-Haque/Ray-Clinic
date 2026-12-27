@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 type Locale = "en" | "ar";
@@ -18,11 +17,15 @@ interface SessionUser {
 
 interface AdminDoctor {
   id: string;
+  email?: string;
+  nameEn?: string;
+  nameAr?: string;
   specialtyEn: string;
   specialtyAr: string;
-  consultationFeeSar: number;
-  slotMinutes: number;
-  isActive: boolean;
+  feeSar?: number;
+  consultationFeeSar?: number;
+  slotMinutes?: number;
+  isActive?: boolean;
   user?: {
     fullNameEn?: string;
     fullNameAr?: string;
@@ -69,7 +72,6 @@ const COPY = {
     title: "Admin Portal",
     subtitle:
       "Clinic operations overview: doctors and appointments (Asia/Riyadh)",
-    home: "Home",
     doctorsTitle: "Doctors",
     appointmentsTitle: "Appointments",
     date: "Date",
@@ -94,7 +96,6 @@ const COPY = {
   ar: {
     title: "بوابة الإدارة",
     subtitle: "نظرة عامة على العمليات: الأطباء والمواعيد (توقيت الرياض)",
-    home: "الرئيسية",
     doctorsTitle: "الأطباء",
     appointmentsTitle: "المواعيد",
     date: "التاريخ",
@@ -306,14 +307,23 @@ export default function AdminDashboardPage() {
   function getDoctorLabel(doc: AdminDoctor): string {
     if (isRtl) {
       return (
+        doc.nameAr ||
         doc.user?.fullNameAr ||
+        doc.nameEn ||
         doc.user?.fullNameEn ||
+        doc.email ||
         doc.user?.email ||
         doc.id
       );
     }
     return (
-      doc.user?.fullNameEn || doc.user?.fullNameAr || doc.user?.email || doc.id
+      doc.nameEn ||
+      doc.user?.fullNameEn ||
+      doc.nameAr ||
+      doc.user?.fullNameAr ||
+      doc.email ||
+      doc.user?.email ||
+      doc.id
     );
   }
 
@@ -365,12 +375,6 @@ export default function AdminDashboardPage() {
             )}
           </div>
           <div className="flex items-center gap-2">
-            <Link
-              href="/"
-              className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
-            >
-              {t.home}
-            </Link>
             <button
               type="button"
               onClick={() => setLocale(isRtl ? "en" : "ar")}
@@ -433,24 +437,26 @@ export default function AdminDashboardPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-100">
-                  {doctors.map((doc) => (
-                    <tr key={doc.id}>
-                      <td className="py-3 pe-4 font-medium text-zinc-900">
-                        {getDoctorLabel(doc)}
-                      </td>
-                      <td className="py-3 pe-4 text-zinc-700">
-                        {isRtl ? doc.specialtyAr : doc.specialtyEn}
-                      </td>
-                      <td className="py-3 pe-4 text-zinc-700">
-                        {doc.consultationFeeSar} SAR
-                      </td>
-                      <td className="py-3">
-                        <span className="inline-flex rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs font-medium text-zinc-800">
-                          {doc.isActive ? t.active : t.inactive}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
+                  {doctors.map((doc) => {
+                    const fee = doc.feeSar ?? doc.consultationFeeSar ?? 0;
+                    const isActive = doc.isActive ?? true;
+                    return (
+                      <tr key={doc.id}>
+                        <td className="py-3 pe-4 font-medium text-zinc-900">
+                          {getDoctorLabel(doc)}
+                        </td>
+                        <td className="py-3 pe-4 text-zinc-700">
+                          {isRtl ? doc.specialtyAr : doc.specialtyEn}
+                        </td>
+                        <td className="py-3 pe-4 text-zinc-700">{fee} SAR</td>
+                        <td className="py-3">
+                          <span className="inline-flex rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs font-medium text-zinc-800">
+                            {isActive ? t.active : t.inactive}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

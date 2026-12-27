@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -18,11 +18,15 @@ interface SessionUser {
 
 interface DoctorItem {
   id: string;
+  email?: string;
+  nameEn?: string;
+  nameAr?: string;
   specialtyEn: string;
   specialtyAr: string;
-  consultationFeeSar: number;
-  slotMinutes: number;
-  isActive: boolean;
+  feeSar?: number;
+  consultationFeeSar?: number;
+  slotMinutes?: number;
+  isActive?: boolean;
   user?: {
     fullNameEn?: string;
     fullNameAr?: string;
@@ -33,8 +37,8 @@ interface DoctorItem {
 interface SlotItem {
   startTime: string;
   endTime: string;
-  startsAt: string;
-  endsAt: string;
+  startsAt?: string;
+  endsAt?: string;
   available: boolean;
 }
 
@@ -165,6 +169,11 @@ export default function PatientDashboardPage() {
 
   const t = COPY[locale];
   const isRtl = locale === "ar";
+
+  const selectedDoctor = useMemo(
+    () => doctors.find((d) => d.id === selectedDoctorId) ?? null,
+    [doctors, selectedDoctorId]
+  );
 
   useEffect(() => {
     const todayRiyadh = formatRiyadhDate(new Date());
@@ -395,11 +404,24 @@ export default function PatientDashboardPage() {
 
   function getDoctorLabel(doc: DoctorItem): string {
     const name = isRtl
-      ? doc.user?.fullNameAr || doc.user?.fullNameEn || doc.id
-      : doc.user?.fullNameEn || doc.user?.fullNameAr || doc.id;
+      ? doc.nameAr ||
+        doc.user?.fullNameAr ||
+        doc.nameEn ||
+        doc.user?.fullNameEn ||
+        doc.email ||
+        doc.id
+      : doc.nameEn ||
+        doc.user?.fullNameEn ||
+        doc.nameAr ||
+        doc.user?.fullNameAr ||
+        doc.email ||
+        doc.id;
     const spec = isRtl ? doc.specialtyAr : doc.specialtyEn;
     return `${name} — ${spec}`;
   }
+
+  const activeFee =
+    selectedDoctor?.feeSar ?? selectedDoctor?.consultationFeeSar ?? feeSar;
 
   if (loadingAuth) {
     return (
@@ -510,9 +532,9 @@ export default function PatientDashboardPage() {
             >
               {t.jump2028}
             </button>
-            {feeSar !== null && (
+            {activeFee !== null && activeFee !== undefined && (
               <span className="ms-auto text-xs font-medium text-zinc-700">
-                {t.fee}: {feeSar} SAR
+                {t.fee}: {activeFee} SAR
               </span>
             )}
           </div>

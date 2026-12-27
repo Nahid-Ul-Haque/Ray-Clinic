@@ -140,7 +140,7 @@ const COPY = {
       phoneLabel: "Contact",
       phone: "+966 11 000 0000 • care@rayclinic.sa",
     },
-    stackNote: "Next.js App Router • Prisma • PostgreSQL • RBAC Session Auth",
+    stackNote: "Pay at clinic • Conflict-free Riyadh scheduling",
     darkMode: "Dark",
     lightMode: "Light",
   },
@@ -276,7 +276,7 @@ const COPY = {
       phoneLabel: "التواصل",
       phone: "+966 11 000 0000 • care@rayclinic.sa",
     },
-    stackNote: "Next.js App Router • Prisma • PostgreSQL • صلاحيات RBAC",
+    stackNote: "الدفع في العيادة • مواعيد منظمة بتوقيت الرياض",
     darkMode: "داكن",
     lightMode: "فاتح",
   },
@@ -401,11 +401,11 @@ export default function HomePage() {
           <section
             className={`relative overflow-hidden rounded-3xl border p-8 sm:p-14 ${
               isDark
-                ? "border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-teal-950/50"
-                : "border-teal-100 bg-gradient-to-br from-white via-teal-50/40 to-emerald-50/50"
+                ? "border-slate-800 bg-linear-to-br from-slate-900 via-slate-900 to-teal-950/50"
+                : "border-teal-100 bg-linear-to-br from-white via-teal-50/40 to-emerald-50/50"
             }`}
           >
-            <div className="pointer-events-none absolute -top-24 -end-24 h-72 w-72 rounded-full bg-teal-500/15 blur-3xl" />
+            <div className="pointer-events-none absolute -top-24 -inset-e-24 h-72 w-72 rounded-full bg-teal-500/15 blur-3xl" />
 
             <div className="relative max-w-3xl space-y-6">
               <span

@@ -11,6 +11,8 @@ export async function GET() {
         specialtyEn: true,
         specialtyAr: true,
         consultationFeeSar: true,
+        slotMinutes: true,
+        isActive: true,
         user: {
           select: {
             email: true,
@@ -29,6 +31,9 @@ export async function GET() {
       specialtyEn: p.specialtyEn,
       specialtyAr: p.specialtyAr,
       feeSar: p.consultationFeeSar,
+      consultationFeeSar: p.consultationFeeSar,
+      slotMinutes: p.slotMinutes,
+      isActive: p.isActive,
     }));
 
     return NextResponse.json({ doctors });
