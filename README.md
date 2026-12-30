@@ -2,7 +2,7 @@
 
 Bilingual (Arabic/English) clinic booking platform with role-based access and overlap-safe scheduling.
 
-##Live Link : https://ray-clinic.vercel.app/
+Live Link : https://ray-clinic.vercel.app/
 
 ## Highlights
 
