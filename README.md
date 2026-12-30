@@ -1,6 +1,8 @@
 # RAY Clinic
 
-Bilingual (`en` / `ar` RTL) clinic appointment scheduling platform built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **PostgreSQL**, and **Prisma**, tailored for `Asia/Riyadh` operations.
+Bilingual (Arabic/English) clinic booking platform with role-based access and overlap-safe scheduling.
+
+##Live Link : https://ray-clinic.vercel.app/
 
 ## Highlights
 
